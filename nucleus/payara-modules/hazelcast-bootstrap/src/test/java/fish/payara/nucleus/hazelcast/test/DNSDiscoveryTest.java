@@ -40,6 +40,8 @@
  *  only if the new code is made subject to such option by the copyright
  *  holder.
  */
+// Portions Copyright 2026-2026 Payara Foundation and/or its affiliates
+
 package fish.payara.nucleus.hazelcast.test;
 
 import fish.payara.nucleus.hazelcast.DnsDiscoveryService;
@@ -70,7 +72,8 @@ public class DNSDiscoveryTest {
         Assert.assertTrue(nodes.hasNext());
         //there nay be more possible, but this is not tested as DNS records are subject to change
     }
-    
+
+    @Ignore("Unstable. Env name service dependant")
     @Test
     public void singleRecordTest() {
         DnsDiscoveryService service = new DnsDiscoveryService(new String[]{DOMAIN_PAYARA});
