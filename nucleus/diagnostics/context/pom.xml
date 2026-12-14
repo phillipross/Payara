@@ -99,7 +99,14 @@
                 <configuration>
                     <useSystemClassLoader>true</useSystemClassLoader>
                     <runOrder>alphabetical</runOrder>
-                    <argLine>-Djdk.attach.allowAttachSelf=true</argLine>
+                    <!--
+                        On JDK 8 the JMockit agent cannot self-attach on some JVMs (e.g. Zulu on macOS),
+                        which makes the JUnit Runner class fail to initialize (NoClassDefFoundError:
+                        org.junit.runner.Runner). Loading the agent explicitly at JVM startup avoids
+                        the runtime self-attach. The property is resolved against the test classpath,
+                        so it works on all supported JDKs.
+                    -->
+                    <argLine>-Djdk.attach.allowAttachSelf=true -javaagent:${settings.localRepository}/org/jmockit/jmockit/1.40/jmockit-1.40.jar</argLine>
                 </configuration>
             </plugin>
         </plugins>
