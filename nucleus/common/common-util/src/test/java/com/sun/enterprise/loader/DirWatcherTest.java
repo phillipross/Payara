@@ -37,6 +37,7 @@
  *    only if the new code is made subject to such option by the copyright
  *    holder.
  */
+// Portions Copyright 2026-2026 Payara Foundation and/or its affiliates
 
 package com.sun.enterprise.loader;
 
@@ -149,17 +150,20 @@ public class DirWatcherTest {
     }
 
     static void assertTrue(String message, Supplier<Boolean> test) {
-        for(int i=0; i<5; i++) { // watch service takes some time to react, so let's make few attempts before giving up
-            Boolean result = test.get();
-            if (result) {
+        // watch service takes some time to react, so let's make few attempts before giving up.
+        // On some platforms (e.g. macOS) the filesystem events can be delivered with a
+        // considerable delay, so the total waiting window needs to be generous enough.
+        long deadline = System.currentTimeMillis() + 15000;
+        do {
+            if (test.get()) {
                 return;
             }
             try {
-                Thread.sleep(10);
+                Thread.sleep(50);
             } catch (InterruptedException e) {
                 // let's ignore it for the moment
             }
-        }
+        } while (System.currentTimeMillis() < deadline);
         throw new AssertionError(message);
     }
 
