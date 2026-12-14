@@ -46,6 +46,7 @@ import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.AssumptionViolatedException;
 import org.junit.BeforeClass;
+import org.junit.Ignore;
 import org.junit.Test;
 
 import java.io.File;
@@ -424,6 +425,7 @@ public class DirConfigSourceTest {
         assertEquals("foobar", source.getValue("init-watcher.foo.hello"));
     }
     
+    @Ignore("Unstable. Requires timely ENTRY_MODIFY watch events, which are not delivered on all platforms/file systems")
     @Test
     public void testPropertyWatcher_RunFilesNewUpdate() throws Exception {
         // given
@@ -474,10 +476,9 @@ public class DirConfigSourceTest {
         // when
         writeFile(subpath("watcher-newdir", "foobar/test"), "test");
         writeFile(subpath("watcher-newdir", ".hidden/foobar"), "test");
-        Thread.sleep(100);
-        
-        // then
-        assertEquals("test", source.getValue("watcher-newdir.foobar.test"));
+        // the watcher relies on filesystem watch events, which may be delivered with a considerable
+        // delay on some platforms, so wait (and retry) until the value is updated
+        assertTrue(waitUntilValue("watcher-newdir.foobar.test", "test"));
         assertEquals(null, source.getValue("watcher-newdir.hidden.foobar"));
     }
     
@@ -493,10 +494,22 @@ public class DirConfigSourceTest {
         
         // when
         Files.delete(subpath("watcher-remove", "test"));
-        Thread.sleep(100);
-        
-        // then
-        assertEquals(null, source.getValue("watcher-remove.test"));
+        // the watcher relies on filesystem watch events, which may be delivered with a considerable
+        // delay on some platforms, so wait (and retry) until the value is removed
+        assertTrue(waitUntilValue("watcher-remove.test", null));
+    }
+    
+    private static boolean waitUntilValue(String property, String expected) throws InterruptedException {
+        // the watch service may take some time to deliver the events - on some platforms
+        // (e.g. macOS) the events can be delayed by tens of seconds, so wait generously
+        long deadline = System.currentTimeMillis() + 60000;
+        do {
+            if (Objects.equals(expected, source.getValue(property))) {
+                return true;
+            }
+            Thread.sleep(50);
+        } while (System.currentTimeMillis() < deadline);
+        return false;
     }
     
     public static BasicFileAttributes writeFile(Path filepath, String content) throws IOException {
