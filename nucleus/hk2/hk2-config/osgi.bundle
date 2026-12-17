@@ -37,9 +37,11 @@
 # only if the new code is made subject to such option by the copyright
 # holder.
 #
--exportcontents: \
-	org.jvnet.hk2.config; version=${project.osgi.version} \
-	org.jvnet.hk2.config.provider; version=${project.osgi.version} \
-	org.jvnet.hk2.config.provider.annotations; version=${project.osgi.version}
+# Portions Copyright 2026-2026 Payara Foundation and/or its affiliates
+
+Export-Package: \
+	org.jvnet.hk2.config; version="${project.osgi.version}", \
+	org.jvnet.hk2.config.provider; version="${project.osgi.version}", \
+	org.jvnet.hk2.config.provider.annotations; version="${project.osgi.version}"
 
 DynamicImport-Package: *
