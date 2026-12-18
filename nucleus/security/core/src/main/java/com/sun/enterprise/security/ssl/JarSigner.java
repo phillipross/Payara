@@ -43,7 +43,6 @@ package com.sun.enterprise.security.ssl;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Collections.emptyMap;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -76,6 +75,7 @@ import com.sun.enterprise.server.pluggable.SecuritySupport;
 import sun.security.pkcs.ContentInfo;
 import sun.security.pkcs.PKCS7;
 import sun.security.pkcs.SignerInfo;
+import sun.security.util.DerOutputStream;
 import sun.security.x509.AlgorithmId;
 import sun.security.x509.X500Name;
 
@@ -249,7 +249,7 @@ public class JarSigner {
             PKCS7 pkcs7 = new PKCS7(new AlgorithmId[] { AlgorithmId.get(digestAlgorithm) }, new ContentInfo(sigFileContent), certChain,
                     new SignerInfo[] { new SignerInfo((X500Name) certChain[0].getIssuerDN(), certChain[0].getSerialNumber(),
                             AlgorithmId.get(digestAlgorithm), AlgorithmId.get(keyAlgorithm), sig.sign()) });
-            ByteArrayOutputStream bout = new ByteArrayOutputStream();
+            DerOutputStream bout = new DerOutputStream();
             pkcs7.encodeSignedData(bout);
 
             // Write output
