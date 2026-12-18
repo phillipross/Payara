@@ -67,7 +67,6 @@ import org.apache.catalina.LogFacade;
 import javax.security.auth.Subject;
 import javax.security.auth.login.*;
 import java.security.Principal;
-import java.security.acl.Group;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Enumeration;
@@ -406,6 +405,69 @@ public class JAASRealm
 
 
     /**
+     * Check whether the given principal implements the
+     * <code>java.security.acl.Group</code> interface.  That package was
+     * deprecated in JDK 9 and removed from the JDK in JDK 14, so the check
+     * must be done by class name rather than by a compile-time
+     * <code>instanceof</code> to keep this class compiling on all supported
+     * JDKs.
+     *
+     * @param principal The principal to check
+     * @return true if the principal is a java.security.acl.Group
+     */
+    private static boolean isSecurityAclGroup(Principal principal) {
+        return (ifaceImplementsSecurityAclGroup(principal.getClass()));
+    }
+
+
+    /**
+     * Recursively check whether the given class (or any of its ancestors)
+     * implements the <code>java.security.acl.Group</code> interface.
+     *
+     * @param clazz The class to check, may be null
+     * @return true if the class implements the interface
+     */
+    private static boolean ifaceImplementsSecurityAclGroup(Class<?> clazz) {
+        if (clazz == null || clazz == Object.class) {
+            return (false);
+        }
+        for (Class<?> iface : clazz.getInterfaces()) {
+            if ("java.security.acl.Group".equals(iface.getName())) {
+                return (true);
+            }
+        }
+        return (ifaceImplementsSecurityAclGroup(clazz.getSuperclass()));
+    }
+
+
+    /**
+     * Return the members of the given <code>java.security.acl.Group</code>
+     * principal by invoking its <code>members()</code> method reflectively.
+     * The method is only invoked for principals that
+     * {@link #isSecurityAclGroup(Principal)} identified as groups; the
+     * <code>java.security.acl</code> package was removed in JDK 14, so the
+     * interface cannot be referenced at compile time.
+     *
+     * @param principal The group principal whose members are requested
+     * @return the enumeration of group members, or null if unavailable
+     */
+    private static Enumeration<? extends Principal> getGroupMembers(Principal principal) {
+        try {
+            @SuppressWarnings("unchecked")
+            Enumeration<? extends Principal> members = (Enumeration<? extends Principal>)
+                    principal.getClass().getMethod("members").invoke(principal);
+            return (members);
+        } catch (Exception e) {
+            if (log.isLoggable(Level.FINE)) {
+                log.log(Level.FINE, "Unable to obtain members of group {0}: {1}",
+                        new Object[]{principal, e});
+            }
+            return (null);
+        }
+    }
+
+
+    /**
      * Construct and return a <code>java.security.Principal</code> instance
      * representing the authenticated user for the specified Subject.  If no
      * such Principal can be constructed, return <code>null</code>.
@@ -438,11 +500,10 @@ public class JAASRealm
                 roles.add(principal.getName());
             }
             // Same as Jboss - that's a pretty clean solution
-            if( (principal instanceof Group) &&
+            if( isSecurityAclGroup(principal) &&
                     "Roles".equals( principal.getName())) {
-                Group grp=(Group)principal;
-                Enumeration en=grp.members();
-                while( en.hasMoreElements() ) {
+                Enumeration en=getGroupMembers(principal);
+                while( en != null && en.hasMoreElements() ) {
                     Principal roleP=(Principal)en.nextElement();
                     roles.add( roleP.getName());
                 }
