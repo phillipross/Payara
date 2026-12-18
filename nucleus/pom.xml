@@ -1148,6 +1148,23 @@ Parent is ${project.parent}</echo>
             </build>
         </profile>
         <profile>
+            <id>command-security-plugin-jdk11</id>
+            <!--
+                command-security-maven-plugin 1.0.13 bundles ASM 9.1 which cannot
+                read class files of major version 65 (Java 21). Newer plugin
+                versions (1.0.17+) bundle ASM 9.5+ but are themselves compiled
+                for Java 11, so they can only be used when the build runs on
+                JDK 11 or later.
+            -->
+            <activation>
+                <jdk>[11,)</jdk>
+            </activation>
+            <properties>
+                <command-security-plugin.version>1.0.22</command-security-plugin.version>
+            </properties>
+        </profile>
+
+        <profile>
             <id>doclint-java8-disable</id>
             <activation>
                 <jdk>[1.8,)</jdk>
