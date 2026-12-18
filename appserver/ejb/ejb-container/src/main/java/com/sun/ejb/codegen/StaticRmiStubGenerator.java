@@ -297,7 +297,11 @@ public class StaticRmiStubGenerator {
         _logger.info("[RMIC] options: " + cmds);
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
 
-        sun.rmi.rmic.Main compiler = new sun.rmi.rmic.Main(baos, "rmic");
+        // The sun.rmi.rmic package was removed from the JDK (rmic itself was
+        // removed in JDK 15), so use the repackaged GlassFish rmic compiler
+        // instead, which is provided by the org.glassfish.corba:rmic
+        // dependency and behaves identically to the former JDK tool.
+        org.glassfish.rmic.Main compiler = new org.glassfish.rmic.Main(baos, "rmic");
         boolean success = compiler.compile(cmds.toArray(new String[cmds.size()]));
         //success = true;  // it ALWAYS returns an "error" if -Xnocompile is used!!
 

@@ -833,6 +833,11 @@ Parent is ${project.parent}</echo>
                 <artifactId>glassfish-corba-internal-api</artifactId>
                 <version>${glassfish-corba.version}</version>
             </dependency>
+            <dependency>
+                <groupId>org.glassfish.corba</groupId>
+                <artifactId>rmic</artifactId>
+                <version>4.2.4.payara-p3</version>
+            </dependency>
 
             <dependency>
                 <groupId>org.glassfish.pfl</groupId>
