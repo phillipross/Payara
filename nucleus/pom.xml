@@ -459,7 +459,7 @@
                         <configuration>
                             <rules>
                                 <requireJavaVersion>
-                                    <version>[${jdk.version},18.9)</version>
+                                    <version>[${jdk.version},22)</version>
                                     <message>You need JDK8 (${jdk.version}) or JDK11</message>
                                 </requireJavaVersion>
                                 <requireMavenVersion>
