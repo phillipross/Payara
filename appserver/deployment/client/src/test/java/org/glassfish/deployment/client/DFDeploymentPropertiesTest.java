@@ -37,6 +37,7 @@
  * only if the new code is made subject to such option by the copyright
  * holder.
  */
+// Portions Copyright 2026-2026 Payara Foundation and/or its affiliates
 
 /*
  * To change this template, choose Tools | Templates
@@ -92,7 +93,12 @@ public class DFDeploymentPropertiesTest {
         instance.setProperties(props);
 
         String storedProps = (String) instance.get(DFDeploymentProperties.PROPERTY);
-        assertEquals(storedProps, "keepSessions=true:foo=bar");
+        // Properties has no defined iteration order, so either order of the stored entries is valid
+        if (storedProps == null || storedProps.isEmpty()) {
+            fail("No stored properties!");
+        }
+        assertTrue("Properties didn't match!", storedProps.equals("keepSessions=true:foo=bar")
+                || storedProps.equals("foo=bar:keepSessions=true"));
     }
 
     /**
