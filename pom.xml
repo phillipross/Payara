@@ -138,6 +138,16 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <javase.version>1.8</javase.version>
         <deploy.skip>true</deploy.skip>
+        <!--
+            add-opens flags required by unit tests that reflectively access
+            JDK internals (e.g. ClassLoader.defineClass or ProcessEnvironment).
+            Only JDK 9+ understands these flags; JDK 8's JVM rejects them with
+            "Unrecognized option", so these properties stay empty on JDK 8 and
+            are set by the jdk9plus profile below.
+        -->
+        <surefire.add.opens />
+        <surefire.add.opens.util />
+        <surefire.add.opens.protocol.jar />
 
         <!-- BOM-referenced versions -->
         <jakartaee.api.version>8.0.0</jakartaee.api.version>
@@ -377,6 +387,18 @@
                     <url>https://nexus.payara.fish/repository/payara-snapshots/</url>
                 </snapshotRepository>
             </distributionManagement>
+        </profile>
+
+        <profile>
+            <id>jdk9plus</id>
+            <activation>
+                <jdk>[9,)</jdk>
+            </activation>
+            <properties>
+                <surefire.add.opens>--add-opens=java.base/java.lang=ALL-UNNAMED</surefire.add.opens>
+                <surefire.add.opens.util>--add-opens=java.base/java.util=ALL-UNNAMED</surefire.add.opens.util>
+                <surefire.add.opens.protocol.jar>--add-opens=java.base/sun.net.www.protocol.jar=ALL-UNNAMED</surefire.add.opens.protocol.jar>
+            </properties>
         </profile>
 
     </profiles>
