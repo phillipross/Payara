@@ -105,6 +105,11 @@ public class BulkheadStressTest extends AbstractBulkheadTest {
                 for (int j = 0; j < i / maxSimultaneousWorkers; j++) {
                     if (speed > 0)
                         waitSome(rng.nextInt(speed*4));
+                    else
+                        // give the freshly started caller threads a chance to be scheduled and enter
+                        // the method before they get interrupted or cancelled, otherwise they may
+                        // never execute the method at all and the recorded counts end up too low
+                        waitSome(1);
                     int completedWaiter = rng.nextInt(i);
                     CompletableFuture<Void> completedCall = waiters[completedWaiter];
                     switch (rng.nextInt(4)) {
@@ -129,6 +134,9 @@ public class BulkheadStressTest extends AbstractBulkheadTest {
         for (int i = 0; i < waiters.length; i++) {
             waiters[i].cancel(true);
         }
+        // make sure all caller threads have finished before asserting the recorded counts,
+        // otherwise the counters can still be mid-race when they are checked
+        waitUnitAllCallersDone();
         waitUntilPermitsAquired(0, 0);
         // setting the minimum to max - 1 is not logically correct (could be 1) but we expect the bulkhead to be used fully
         // so it really should be its capacity or 1 less in a bad corner case
