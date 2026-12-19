@@ -59,6 +59,7 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.lang.reflect.Constructor;
 import java.net.MalformedURLException;
+import java.security.NoSuchAlgorithmException;
 import java.security.Permission;
 import java.security.PermissionCollection;
 import java.security.Permissions;
@@ -93,7 +94,6 @@ import com.sun.enterprise.security.provider.PolicyParser.PrincipalEntry;
 import com.sun.enterprise.util.LocalStringManagerImpl;
 
 import java.security.AccessController;
-import sun.security.provider.PolicyFile;
 
 /**
  * Implementation of Jacc PolicyConfiguration Interface
@@ -706,9 +706,15 @@ public class PolicyConfigurationImpl implements PolicyConfiguration {
         Object wrapper = Policy.getPolicy();
         if (wrapper != null && wrapper instanceof JDKPolicyFileWrapper) {
             return ((JDKPolicyFileWrapper) wrapper).getNewPolicy();
-        } 
-            
-        return new PolicyFile();
+        }
+
+        try {
+            // Use the JDK's file-based Policy implementation instead of the sun.security.provider.PolicyFile class,
+            // which is no longer part of the JDK on newer Java versions (e.g. JDK 25).
+            return Policy.getInstance("JavaPolicy", null);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private void captureFileTime(boolean granted) {

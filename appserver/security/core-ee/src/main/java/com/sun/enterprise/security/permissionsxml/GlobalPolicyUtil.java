@@ -50,8 +50,10 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.URL;
 import java.security.CodeSource;
+import java.security.NoSuchAlgorithmException;
 import java.security.Permission;
 import java.security.PermissionCollection;
+import java.security.Policy;
 import java.security.cert.Certificate;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -63,8 +65,6 @@ import javax.xml.stream.XMLStreamException;
 import org.glassfish.api.deployment.DeploymentContext;
 
 import com.sun.logging.LogDomains;
-
-import sun.security.provider.PolicyFile;
 
 /**
  *
@@ -302,7 +302,14 @@ public class GlobalPolicyUtil {
         if (logger.isLoggable(FINE)) {
             logger.fine("Loading policy from " + policyFileURL);
         }
-        PolicyFile pf = new PolicyFile(policyFileURL);
+        // Use the JDK's file-based Policy implementation instead of the sun.security.provider.PolicyFile class, which
+        // is no longer part of the JDK on newer Java versions (e.g. JDK 25).
+        Policy pf;
+        try {
+            pf = Policy.getInstance("JavaPolicy", null);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IOException(e);
+        }
 
         // EJB
         
