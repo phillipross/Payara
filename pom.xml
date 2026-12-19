@@ -148,6 +148,17 @@
         <surefire.add.opens />
         <surefire.add.opens.util />
         <surefire.add.opens.protocol.jar />
+        <!--
+            Flag enabling annotation processors discovered on the compile
+            classpath. Starting with JDK 23, javac no longer runs such
+            processors unless -proc:full is given, which would break the
+            logging-annotation-processor that generates the LogMessages
+            bundles. JDK 9+ runs them by default, so the flag is only needed
+            on JDK 23+; JDK 8's javac rejects the unknown flag, so this
+            property stays empty on JDK 8 and is set by the jdk23plus profile
+            below.
+        -->
+        <maven.compiler.proc />
 
         <!-- BOM-referenced versions -->
         <jakartaee.api.version>8.0.0</jakartaee.api.version>
@@ -401,6 +412,22 @@
             </properties>
         </profile>
 
+        <profile>
+            <id>jdk23plus</id>
+            <activation>
+                <jdk>[23,)</jdk>
+            </activation>
+            <properties>
+                <!--
+                    javac on JDK 23+ no longer runs annotation processors
+                    discovered on the compile classpath unless -proc:full is
+                    given, which would break the logging-annotation-processor
+                    that generates the LogMessages bundles.
+                -->
+                <maven.compiler.proc>full</maven.compiler.proc>
+            </properties>
+        </profile>
+
     </profiles>
 
     <build>
@@ -474,6 +501,7 @@
                     <configuration>
                         <source>${javase.version}</source>
                         <target>${javase.version}</target>
+                        <proc>${maven.compiler.proc}</proc>
                         <excludes>
                             <exclude>**/.ade_path/**</exclude>
                         </excludes>
