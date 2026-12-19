@@ -93,6 +93,11 @@ public class LoggingExclusionTest {
     private static final String LEVEL = Level.SEVERE.getLocalizedName();
     private static final String LEVEL_VALUE = String.valueOf(Level.SEVERE.intValue());
 
+    // The id of the thread running the test.
+    // Since JDK 24 (JEP 491), the id assigned to the main thread is no longer guaranteed to be 1, so it is captured
+    // dynamically instead of being hardcoded.
+    private static final String THREAD_ID = String.valueOf(Thread.currentThread().getId());
+
     private static final String ABBREVIATED_PRODUCT = "Payara Test";
     private static final String VERSION_PREFIX = "prefix";
     private static final String VERSION_MAJOR = "5";
@@ -182,13 +187,16 @@ public class LoggingExclusionTest {
         LogHelper.log(LOGGER, Level.SEVERE, TEST_MESSAGE_ID,
                 new Exception(TEST_EXCEPTION_MESSAGE), TEST_CONF_FILE);
         String[] expectedContentsUDF = new String[]{
-                CURRENT_YEAR, LEVEL, LEVEL_VALUE, VERSION_ID, LOGGER_NAME, "_ThreadID=1", "_ThreadName=main", TIME_MILLIS_1, TEST_EXCEPTION_MESSAGE
+                CURRENT_YEAR, LEVEL, LEVEL_VALUE, VERSION_ID, LOGGER_NAME,
+                "_ThreadID=" + THREAD_ID, "_ThreadName=main", TIME_MILLIS_1, TEST_EXCEPTION_MESSAGE
         };
         String[] expectedContentsODL = new String[]{
-                CURRENT_YEAR, LEVEL, LEVEL_VALUE, VERSION_ID, LOGGER_NAME, "_ThreadID=1", "_ThreadName=main", TIME_MILLIS_2, TEST_EXCEPTION_MESSAGE
+                CURRENT_YEAR, LEVEL, LEVEL_VALUE, VERSION_ID, LOGGER_NAME,
+                "_ThreadID=" + THREAD_ID, "_ThreadName=main", TIME_MILLIS_2, TEST_EXCEPTION_MESSAGE
         };
         String[] expectedContentsJSON = new String[]{
-                CURRENT_YEAR, LEVEL, LEVEL_VALUE, VERSION_ID, LOGGER_NAME, "\"ThreadID\":\"1\",\"ThreadName\":\"main\"", TIME_MILLIS_1, TEST_EXCEPTION_MESSAGE
+                CURRENT_YEAR, LEVEL, LEVEL_VALUE, VERSION_ID, LOGGER_NAME,
+                "\"ThreadID\":\"" + THREAD_ID + "\",\"ThreadName\":\"main\"", TIME_MILLIS_1, TEST_EXCEPTION_MESSAGE
         };
 
         validateLogContents(ULF_LOG, expectedContentsUDF, new String[]{});
@@ -204,13 +212,16 @@ public class LoggingExclusionTest {
         LogHelper.log(LOGGER, Level.SEVERE, TEST_MESSAGE_ID,
                 new Exception(TEST_EXCEPTION_MESSAGE), TEST_CONF_FILE);
         String[] expectedContentsULF = new String[]{
-                CURRENT_YEAR, LEVEL, LEVEL_VALUE, LOGGER_NAME, "_ThreadID=1", "_ThreadName=main", TIME_MILLIS_1, TEST_EXCEPTION_MESSAGE
+                CURRENT_YEAR, LEVEL, LEVEL_VALUE, LOGGER_NAME,
+                "_ThreadID=" + THREAD_ID, "_ThreadName=main", TIME_MILLIS_1, TEST_EXCEPTION_MESSAGE
         };
         String[] expectedContentsODL = new String[]{
-                CURRENT_YEAR, LEVEL, LEVEL_VALUE, LOGGER_NAME, "_ThreadID=1", "_ThreadName=main", TIME_MILLIS_2, TEST_EXCEPTION_MESSAGE
+                CURRENT_YEAR, LEVEL, LEVEL_VALUE, LOGGER_NAME,
+                "_ThreadID=" + THREAD_ID, "_ThreadName=main", TIME_MILLIS_2, TEST_EXCEPTION_MESSAGE
         };
         String[] expectedContentsJSON = new String[]{
-                CURRENT_YEAR, LEVEL, LEVEL_VALUE, LOGGER_NAME, "\"ThreadID\":\"1\",\"ThreadName\":\"main\"", TIME_MILLIS_1, TEST_EXCEPTION_MESSAGE
+                CURRENT_YEAR, LEVEL, LEVEL_VALUE, LOGGER_NAME,
+                "\"ThreadID\":\"" + THREAD_ID + "\",\"ThreadName\":\"main\"", TIME_MILLIS_1, TEST_EXCEPTION_MESSAGE
         };
 
         String[] notExpectedContents = new String[]{
@@ -234,11 +245,11 @@ public class LoggingExclusionTest {
         };
 
         String[] notExpectedContents = new String[]{
-                "_ThreadID=1", "_ThreadName=main"
+                "_ThreadID=" + THREAD_ID, "_ThreadName=main"
         };
 
         String[] notExpectedContentsJSON = new String[]{
-                "\"ThreadID\":\"1\",\"ThreadName\":\"main\""
+                "\"ThreadID\":\"" + THREAD_ID + "\",\"ThreadName\":\"main\""
         };
 
         validateLogContents(ULF_LOG, expectedContents, notExpectedContents);
@@ -255,13 +266,16 @@ public class LoggingExclusionTest {
                 new Exception(TEST_EXCEPTION_MESSAGE), TEST_CONF_FILE);
 
         String[] expectedContentsULF = new String[]{
-                CURRENT_YEAR, LOGGER_NAME, LEVEL, "_ThreadID=1", "_ThreadName=main", TIME_MILLIS_1, TEST_EXCEPTION_MESSAGE
+                CURRENT_YEAR, LOGGER_NAME, LEVEL,
+                "_ThreadID=" + THREAD_ID, "_ThreadName=main", TIME_MILLIS_1, TEST_EXCEPTION_MESSAGE
         };
         String[] expectedContentsODL = new String[]{
-                CURRENT_YEAR, LOGGER_NAME, LEVEL, "_ThreadID=1", "_ThreadName=main", TIME_MILLIS_2, TEST_EXCEPTION_MESSAGE
+                CURRENT_YEAR, LOGGER_NAME, LEVEL,
+                "_ThreadID=" + THREAD_ID, "_ThreadName=main", TIME_MILLIS_2, TEST_EXCEPTION_MESSAGE
         };
         String[] expectedContentsJSON = new String[]{
-                CURRENT_YEAR, LOGGER_NAME, LEVEL, "\"ThreadID\":\"1\",\"ThreadName\":\"main\"", TIME_MILLIS_1, TEST_EXCEPTION_MESSAGE
+                CURRENT_YEAR, LOGGER_NAME, LEVEL,
+                "\"ThreadID\":\"" + THREAD_ID + "\",\"ThreadName\":\"main\"", TIME_MILLIS_1, TEST_EXCEPTION_MESSAGE
         };
         String[] notExpectedContents = new String[]{
                 LEVEL_VALUE
@@ -281,10 +295,12 @@ public class LoggingExclusionTest {
         LogHelper.log(LOGGER, Level.SEVERE, TEST_MESSAGE_ID,
                 new Exception(TEST_EXCEPTION_MESSAGE), TEST_CONF_FILE);
         String[] expectedContents = new String[]{
-                CURRENT_YEAR, LEVEL, LEVEL_VALUE, LOGGER_NAME, VERSION_ID, "_ThreadID=1", "_ThreadName=main", TEST_EXCEPTION_MESSAGE
+                CURRENT_YEAR, LEVEL, LEVEL_VALUE, LOGGER_NAME, VERSION_ID,
+                "_ThreadID=" + THREAD_ID, "_ThreadName=main", TEST_EXCEPTION_MESSAGE
         };
         String[] expectedContentsJSON = new String[]{
-                CURRENT_YEAR, LEVEL, LEVEL_VALUE, LOGGER_NAME, VERSION_ID, "\"ThreadID\":\"1\",\"ThreadName\":\"main\"", TEST_EXCEPTION_MESSAGE
+                CURRENT_YEAR, LEVEL, LEVEL_VALUE, LOGGER_NAME, VERSION_ID,
+                "\"ThreadID\":\"" + THREAD_ID + "\",\"ThreadName\":\"main\"", TEST_EXCEPTION_MESSAGE
         };
 
         String[] notExpectedContents_UFLJSON = new String[]{
