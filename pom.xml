@@ -148,17 +148,6 @@
         <surefire.add.opens />
         <surefire.add.opens.util />
         <surefire.add.opens.protocol.jar />
-        <!--
-            Flag enabling annotation processors discovered on the compile
-            classpath. Starting with JDK 23, javac no longer runs such
-            processors unless -proc:full is given, which would break the
-            logging-annotation-processor that generates the LogMessages
-            bundles. JDK 9+ runs them by default, so the flag is only needed
-            on JDK 23+; JDK 8's javac rejects the unknown flag, so this
-            property stays empty on JDK 8 and is set by the jdk23plus profile
-            below.
-        -->
-        <maven.compiler.proc />
 
         <!-- BOM-referenced versions -->
         <jakartaee.api.version>8.0.0</jakartaee.api.version>
@@ -422,10 +411,32 @@
                     javac on JDK 23+ no longer runs annotation processors
                     discovered on the compile classpath unless -proc:full is
                     given, which would break the logging-annotation-processor
-                    that generates the LogMessages bundles.
+                    that generates the LogMessages bundles. JDK 9+ runs them
+                    by default, so the flag is only needed on JDK 23+.
+
+                    The property and the compiler plugin's proc configuration
+                    are both declared here rather than in the base pom, so the
+                    flag is only ever passed to javac on JDK 23+. An empty
+                    property value cannot be used for that: Maven does not
+                    omit a configuration element whose value resolves to an
+                    empty string, so javac would receive a bare -proc: flag
+                    and reject it with "invalid flag: -proc:".
                 -->
                 <maven.compiler.proc>full</maven.compiler.proc>
             </properties>
+            <build>
+                <pluginManagement>
+                    <plugins>
+                        <plugin>
+                            <groupId>org.apache.maven.plugins</groupId>
+                            <artifactId>maven-compiler-plugin</artifactId>
+                            <configuration>
+                                <proc>${maven.compiler.proc}</proc>
+                            </configuration>
+                        </plugin>
+                    </plugins>
+                </pluginManagement>
+            </build>
         </profile>
 
     </profiles>
@@ -501,7 +512,6 @@
                     <configuration>
                         <source>${javase.version}</source>
                         <target>${javase.version}</target>
-                        <proc>${maven.compiler.proc}</proc>
                         <excludes>
                             <exclude>**/.ade_path/**</exclude>
                         </excludes>
