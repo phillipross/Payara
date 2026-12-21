@@ -339,18 +339,6 @@
         <opentelemetry.alpha.version>1.29.0-alpha</opentelemetry.alpha.version>
         <jakarta.faces-api.version>4.0.1</jakarta.faces-api.version>
         <payara.transformer.version>0.2.14</payara.transformer.version>
-
-        <!--
-            Flag enabling annotation processors discovered on the compile
-            classpath. Starting with JDK 23, javac no longer runs such
-            processors unless -proc:full is given, which would break the
-            logging-annotation-processor that generates the LogMessages
-            bundles. JDK 9+ runs them by default, so the flag is only needed
-            on JDK 23+; JDK 8's javac rejects the unknown flag, so this
-            property stays empty on JDK 8 and is set by the jdk23plus profile
-            below.
-        -->
-        <maven.compiler.proc />
     </properties>
 
     <profiles>
@@ -521,10 +509,26 @@
                     javac on JDK 23+ no longer runs annotation processors
                     discovered on the compile classpath unless -proc:full is
                     given, which would break the logging-annotation-processor
-                    that generates the LogMessages bundles.
+                    that generates the LogMessages bundles. The property is
+                    only defined here, so the compiler plugin's proc
+                    configuration below is omitted entirely on earlier JDKs -
+                    javac rejects a bare -proc: flag, so an empty value cannot
+                    be used.
                 -->
                 <maven.compiler.proc>full</maven.compiler.proc>
             </properties>
+            <build>
+                <pluginManagement>
+                    <plugins>
+                        <plugin>
+                            <artifactId>maven-compiler-plugin</artifactId>
+                            <configuration>
+                                <proc>${maven.compiler.proc}</proc>
+                            </configuration>
+                        </plugin>
+                    </plugins>
+                </pluginManagement>
+            </build>
         </profile>
 
     </profiles>
@@ -655,7 +659,6 @@
                     <configuration>
                         <source>${javase.version}</source>
                         <target>${javase.version}</target>
-                        <proc>${maven.compiler.proc}</proc>
                         <excludes>
                             <exclude>**/.ade_path/**</exclude>
                         </excludes>
