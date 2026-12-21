@@ -1,0 +1,49 @@
+name: Luminosity Labs Payara Fork CI
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-26.04, ubuntu-26.04-arm]
+        jdk_version: [21.0.13.1+2-zulu, 25.0.5.1+2-zulu]
+        maven_version: [3.10.3]
+    name: Build on OS ${{ matrix.os }} using JDK ${{ matrix.jdk_version }} and Maven ${{ matrix.maven_version }}
+    runs-on: ${{ matrix.os }}
+    env:
+      MVN_PARAMS: --batch-mode --no-transfer-progress --show-version --update-snapshots
+
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v7
+
+      - name: Install SDKMAN and java environment
+        run: |
+          .github/install-sdkman.sh ${{ matrix.jdk_version }} ${{ matrix.maven_version }}
+          echo "SDKMAN_DIR=${HOME}/.sdkman" >> $GITHUB_ENV
+
+      - name: Add SDKMAN candidate environment variables
+        run: |
+          echo "JAVA_HOME=${SDKMAN_DIR}/candidates/java/current" >> $GITHUB_ENV
+
+      - name: Add SDKMAN candidate paths to system path
+        run: |
+          echo "${JAVA_HOME}/bin" >> $GITHUB_PATH
+
+      - name: Setup Maven repository cache
+        uses: actions/cache@v6
+        env:
+          cache-name: m2repo
+        with:
+          path: ~/.m2/repository
+          key: ${{ env.cache-name }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ env.cache-name }}-
+
+      - name: Log github.ref
+        run: echo "${{ github.ref }}"
+
+      - name: Maven build
+        run: mvn ${{ env.MVN_PARAMS }} clean install
