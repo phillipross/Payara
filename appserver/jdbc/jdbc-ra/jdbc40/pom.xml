@@ -67,10 +67,16 @@
             <plugin>
                 <!--
                   Use JDBC 4.0 API regardless of which JDK we are building with.
+                  The release flag cannot be used here: it would compile against
+                  the ct.sym signature data of the target release and ignore the
+                  bootclasspath override, so the release property set by the
+                  jdk27plus-compiler-release profile is overridden to an empty
+                  value and the compiler plugin falls back to source/target.
                 -->
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
                     <compilerArgument>-Xbootclasspath/p:${project.basedir}/jdbc42.jar</compilerArgument>
+                    <release combine.self="override"></release>
                 </configuration>
             </plugin>
         </plugins>

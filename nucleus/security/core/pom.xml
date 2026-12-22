@@ -133,40 +133,58 @@
             </resource>
         </resources>
         <plugins>
+            <!--
+                The release flag cannot be used in this module: it compiles
+                against the internal sun.security.pkcs, sun.security.util and
+                sun.security.x509 packages, which the ct.sym signature data
+                used for the release option does not expose. Plain
+                source/target is accepted by javac on all supported JDKs (on
+                JDK 27 the internal API usage only produces a deprecation
+                style warning), so the release property is overridden to an
+                empty value here and the compiler plugin falls back to
+                source/target.
+            -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-dependency-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>copy-installed</id>
-                        <phase>process-classes</phase>
-                        <goals>
-                            <goal>copy</goal>
-                        </goals>
-                        <configuration>
-                            <artifactItems>
-                                <artifactItem>
-                                    <groupId>solarisrealm</groupId>
-                                    <artifactId>libsolsparcauth</artifactId>
-                                    <version>1.0</version>
-                                    <type>so</type>
-                                </artifactItem>
-                                <artifactItem>
-                                    <groupId>solarisrealm</groupId>
-                                    <artifactId>libsolx86auth</artifactId>
-                                    <version>1.0</version>
-                                    <type>so</type>
-                                </artifactItem>
-                            </artifactItems>
-                            <stripVersion>
-                                true
-                            </stripVersion>
-                            <!--<outputDirectory>${maven.project.build.outputDirectory}</outputDirectory>-->
-                            <outputDirectory>target/classes</outputDirectory>
-                        </configuration>
-                    </execution>
-                </executions>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <release combine.self="override"></release>
+                </configuration>
             </plugin>
+           <plugin>
+           <groupId>org.apache.maven.plugins</groupId>
+           <artifactId>maven-dependency-plugin</artifactId>
+           <executions>
+             <execution>
+               <id>copy-installed</id>
+               <phase>process-classes</phase>
+               <goals>
+                 <goal>copy</goal>
+               </goals>
+               <configuration>
+                 <artifactItems>
+                   <artifactItem>
+                     <groupId>solarisrealm</groupId>
+                     <artifactId>libsolsparcauth</artifactId>
+                     <version>1.0</version>
+                     <type>so</type>
+                   </artifactItem>
+                   <artifactItem>
+                     <groupId>solarisrealm</groupId>
+                     <artifactId>libsolx86auth</artifactId>
+                     <version>1.0</version>
+                     <type>so</type>
+                   </artifactItem>
+                 </artifactItems>
+                 <stripVersion>
+                    true
+                 </stripVersion>
+                 <!--<outputDirectory>${maven.project.build.outputDirectory}</outputDirectory>-->
+                 <outputDirectory>target/classes</outputDirectory>
+               </configuration>
+             </execution>           
+           </executions>
+         </plugin>
         </plugins>
     </build>
     <dependencies>

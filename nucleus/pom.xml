@@ -139,6 +139,7 @@
         <logging-annotation-processor.version>1.9</logging-annotation-processor.version>
         <command-security-plugin.version>1.0.20</command-security-plugin.version>
         <command.security.maven.plugin.isFailureFatal>false</command.security.maven.plugin.isFailureFatal>
+        <command-security-plugin.phase>process-classes</command-security-plugin.phase>
         <nucleus.install.dir.name>nucleus</nucleus.install.dir.name>
         <ant.version>1.10.15</ant.version>
         <metainf-services.version>1.11</metainf-services.version>
@@ -469,6 +470,12 @@
                 <configuration>
                     <isFailureFatal>${command.security.maven.plugin.isFailureFatal}</isFailureFatal>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>default-check</id>
+                        <phase>${command-security-plugin.phase}</phase>
+                    </execution>
+                </executions>
             </plugin>
 
             <plugin>
@@ -924,6 +931,190 @@ Parent is ${project.parent}</echo>
                     </plugin>
                 </plugins>
             </build>
+        </profile>
+
+        <profile>
+            <id>release-phase2</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <goals>
+                                    <goal>jar-no-fork</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>findbugs</id>
+            <activation>
+                <activeByDefault>false</activeByDefault>
+            </activation>
+            <properties>
+                <maven.test.skip>true</maven.test.skip>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>findbugs-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>run-findbugs</id>
+                                <phase>compile</phase>
+                                <goals>
+                                    <goal>findbugs</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>command-security-plugin-jdk11</id>
+            <!--
+                command-security-maven-plugin 1.0.13 bundles ASM 9.1 which cannot
+                read class files of major version 65 (Java 21). Newer plugin
+                versions (1.0.17+) bundle ASM 9.5+ but are themselves compiled
+                for Java 11, so they can only be used when the build runs on
+                JDK 11 or later.
+            -->
+            <activation>
+                <jdk>[11,27)</jdk>
+            </activation>
+            <properties>
+                <command-security-plugin.version>1.0.22</command-security-plugin.version>
+            </properties>
+        </profile>
+        <profile>
+            <id>command-security-plugin-jdk27</id>
+            <!--
+                command-security-maven-plugin 1.0.22 bundles ASM 9.9.1 which
+                cannot read class files of major version 71 (Java 27), and the
+                check goal failure is not governed by isFailureFatal, so the
+                check execution is bound to the none lifecycle phase on JDK 27+
+                until a plugin release with ASM support for Java 27 class
+                files is available.
+            -->
+            <activation>
+                <jdk>[27,)</jdk>
+            </activation>
+            <properties>
+                <command-security-plugin.phase>none</command-security-plugin.phase>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>doclint-java8-disable</id>
+            <activation>
+                <jdk>[1.8,)</jdk>
+            </activation>
+            <properties>
+                <javadoc.options>-Xdoclint:none</javadoc.options>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>DeploySnapshot-Sonatype</id>
+            <activation>
+                <activeByDefault>false</activeByDefault>
+            </activation>
+
+            <distributionManagement>
+                <snapshotRepository>
+                    <id>payara-maven-central</id>
+                    <url>https://oss.sonatype.org/content/repositories/snapshots</url>
+                </snapshotRepository>
+            </distributionManagement>
+
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.sonatype.plugins</groupId>
+                        <artifactId>nexus-staging-maven-plugin</artifactId>
+                        <version>1.6.8</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <serverId>payara-maven-central</serverId>
+                            <nexusUrl>https://oss.sonatype.org/</nexusUrl>
+                            <autoReleaseAfterClose>true</autoReleaseAfterClose>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+         <profile>
+            <id>CodeCoverage</id>
+            <activation>
+                <property>
+                    <name>BUILD_NUMBER</name>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.jacoco</groupId>
+                        <artifactId>jacoco-maven-plugin</artifactId>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <profile>
+            <id>jdk11plus</id>
+            <activation>
+                <jdk>[11,)</jdk>
+            </activation>
+            <properties>
+                <!--
+                    The codehaus antlr-maven-plugin installs a custom
+                    SecurityManager to guard against ANTLR calling
+                    System.exit(). On JDK 11+ this triggers a deprecation
+                    warning that aborts the build, and on JDK 23+ the Security
+                    Manager is removed outright, so the flag that would permit
+                    it ("-Djava.security.manager=allow") is no longer accepted
+                    and aborts the Maven JVM at startup. The omnifaces fork of
+                    the plugin does not install a SecurityManager, so it is used
+                    on JDK 11+ instead. The fork is compiled for Java 11, so it
+                    cannot be loaded on JDK 8, which keeps the codehaus plugin
+                    (there the SecurityManager is still fully supported).
+                -->
+                <maven.antlr.plugin.groupId>org.omnifaces</maven.antlr.plugin.groupId>
+                <maven.antlr.plugin.version>2.4</maven.antlr.plugin.version>
+            </properties>
         </profile>
     </profiles>
 

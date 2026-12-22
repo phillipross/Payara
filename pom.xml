@@ -531,6 +531,25 @@
             </build>
         </profile>
 
+        <profile>
+            <id>jdk27plus-compiler-release</id>
+            <!--
+                javac on JDK 27 rejects -source/-target 11 alone for
+                code that uses APIs removed since JDK 11 (e.g. the
+                @Deprecated forRemoval/since annotation attributes used
+                in the public API modules); the release flag is required
+                so javac compiles against the ct.sym signature data of
+                the target release. The profile is only active on JDK 27+,
+                so earlier JDKs keep compiling with plain source/target.
+            -->
+            <activation>
+                <jdk>[27,)</jdk>
+            </activation>
+            <properties>
+                <maven.compiler.release>${jdk.version}</maven.compiler.release>
+            </properties>
+        </profile>
+
     </profiles>
 
     <build>
