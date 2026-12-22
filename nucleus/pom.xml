@@ -177,6 +177,7 @@
         <logging-annotation-processor.version>1.9</logging-annotation-processor.version>
         <command-security-plugin.version>1.0.13</command-security-plugin.version>
         <command.security.maven.plugin.isFailureFatal>false</command.security.maven.plugin.isFailureFatal>
+        <command-security-plugin.phase>process-classes</command-security-plugin.phase>
         <copyright-plugin.version>1.39</copyright-plugin.version>
         <nucleus.install.dir.name>nucleus</nucleus.install.dir.name>
         <ant.version>1.10.12</ant.version>
@@ -460,8 +461,8 @@
                         <configuration>
                             <rules>
                                 <requireJavaVersion>
-                                    <version>[${jdk.version},26)</version>
-                                    <message>java bytecode target is ${jdk.version} and you need JDK 8/11/17/21/25 to build</message>
+                                    <version>[${jdk.version},28)</version>
+                                    <message>java bytecode target is ${jdk.version} and you need JDK 8/11/17/21/25/27 to build</message>
                                 </requireJavaVersion>
                                 <requireMavenVersion>
                                     <version>[3.0.3,3.2.1],[3.2.3,)</version>
@@ -545,6 +546,12 @@
                 <configuration>
                     <isFailureFatal>${command.security.maven.plugin.isFailureFatal}</isFailureFatal>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>default-check</id>
+                        <phase>${command-security-plugin.phase}</phase>
+                    </execution>
+                </executions>
             </plugin>
 
             <plugin>
@@ -1158,10 +1165,27 @@ Parent is ${project.parent}</echo>
                 JDK 11 or later.
             -->
             <activation>
-                <jdk>[11,)</jdk>
+                <jdk>[11,27)</jdk>
             </activation>
             <properties>
                 <command-security-plugin.version>1.0.22</command-security-plugin.version>
+            </properties>
+        </profile>
+        <profile>
+            <id>command-security-plugin-jdk27</id>
+            <!--
+                command-security-maven-plugin 1.0.22 bundles ASM 9.9.1 which
+                cannot read class files of major version 71 (Java 27), and the
+                check goal failure is not governed by isFailureFatal, so the
+                check execution is bound to the none lifecycle phase on JDK 27+
+                until a plugin release with ASM support for Java 27 class
+                files is available.
+            -->
+            <activation>
+                <jdk>[27,)</jdk>
+            </activation>
+            <properties>
+                <command-security-plugin.phase>none</command-security-plugin.phase>
             </properties>
         </profile>
 

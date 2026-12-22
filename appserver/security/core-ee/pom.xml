@@ -136,6 +136,23 @@
             </resource>
         </resources>
         <plugins>
+            <!--
+                The release flag cannot be used in this module: it compiles
+                against the internal sun.security.util package, which the
+                ct.sym signature data used for the release option does not
+                expose. Plain source/target is accepted by javac on all
+                supported JDKs, so the release property set by the
+                jdk27plus-compiler-release profile is overridden to an empty
+                value here and the compiler plugin falls back to
+                source/target.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <release combine.self="override"></release>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>

@@ -439,6 +439,26 @@
             </build>
         </profile>
 
+        <profile>
+            <id>jdk27plus-compiler-release</id>
+            <!--
+                javac on JDK 27 rejects -source/-target 1.8 alone for
+                code that uses APIs removed since JDK 8 (e.g. Thread.stop
+                in the JTS timeout managers or java.applet.Applet
+                references in the generated CORBA stubs); the release
+                flag is required so javac compiles against the ct.sym
+                signature data of the target release. The profile is
+                only active on JDK 27+, so earlier JDKs keep compiling
+                with plain source/target.
+            -->
+            <activation>
+                <jdk>[27,)</jdk>
+            </activation>
+            <properties>
+                <maven.compiler.release>8</maven.compiler.release>
+            </properties>
+        </profile>
+
     </profiles>
 
     <build>
