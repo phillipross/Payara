@@ -138,6 +138,7 @@
         <logging-annotation-processor.version>1.11</logging-annotation-processor.version>
         <command-security-plugin.version>1.0.22</command-security-plugin.version>
         <command.security.maven.plugin.isFailureFatal>false</command.security.maven.plugin.isFailureFatal>
+        <command-security-plugin.phase>process-classes</command-security-plugin.phase>
         <nucleus.install.dir.name>nucleus</nucleus.install.dir.name>
         <ant.version>1.10.18</ant.version>
         <metainf-services.version>1.11</metainf-services.version>
@@ -462,6 +463,12 @@
                 <configuration>
                     <isFailureFatal>${command.security.maven.plugin.isFailureFatal}</isFailureFatal>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>default-check</id>
+                        <phase>${command-security-plugin.phase}</phase>
+                    </execution>
+                </executions>
             </plugin>
 
             <plugin>
@@ -923,6 +930,23 @@ Parent is ${project.parent}</echo>
                     </plugin>
                 </plugins>
             </build>
+        </profile>
+        <profile>
+            <id>command-security-plugin-jdk27</id>
+            <!--
+                command-security-maven-plugin 1.0.22 bundles ASM 9.9.1 which
+                cannot read class files of major version 71 (Java 27), and the
+                check goal failure is not governed by isFailureFatal, so the
+                check execution is bound to the none lifecycle phase on JDK 27+
+                until a plugin release with ASM support for Java 27 class
+                files is available.
+            -->
+            <activation>
+                <jdk>[27,)</jdk>
+            </activation>
+            <properties>
+                <command-security-plugin.phase>none</command-security-plugin.phase>
+            </properties>
         </profile>
     </profiles>
 
